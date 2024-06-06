@@ -1,0 +1,68 @@
+spring:
+  profiles:
+    actives: development
+  application:
+    name: ach
+  freemarker:
+    enabled: false
+  jpa:
+    properties:
+      hibernate:
+        formatSql: true
+        jdbc:
+          lob:
+            non_contextual_creation: true
+    databasePlatform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false
+    hibernate:
+      ddlAuto: update
+      naming:
+        implicitStrategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
+    open-in-view: false
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bnbDB
+    username: ENC(vcSvN2NoXUKaddMzvKdOBCRbvTn2V2oUmp8Sz22cN0U3zulBESFxf6uJnhkWu7hl)
+    password: ENC(p23NSEMgsQNU+Bc2UCfyrtFhgaYLClnOBctev9NHb5hzVvEWxHHpDbitKju0A09w)
+    testOnBorrow: true
+    testWhileIdle: true
+    timeBetweenEvictionRunsMillis: 60000
+    minEvictableIdleTimeMillis: 30000
+    validationQuery: SELECT 1
+    max-active: 3
+    max-idle: 1
+    max-wait: 8000
+    driverClassName: org.postgresql.Driver
+  main:
+    allow-bean-definition-overriding: true
+
+
+server:
+  ssl:
+    key-store-type: PKCS12
+    key-store: classpath:keystore.p12
+    key-alias: springboot
+    key-store-password: ${P12STOREACH}
+#    key-store-password: hola123
+    enabled-protocols: TLSv1.2, TLSv1.3
+    ciphers: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES-256_CBC_SHA384,TLS_ECDHE_ECDSA_WITH_AES-128_GCM_SHA256
+
+  error:
+    include-message: always
+  port: 8081
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+    min-response-size: 1024
+  http2:
+    enabled: true
+build:
+  version: "@project.version@"
+
+#jasypt:
+#  encryptor:
+#    password: ${JASYPT_ENCRYPTOR_PASSWORD}
+
+jasypt:
+  encryptor:
+    password:  ${JEP}
+    algorithm: PBEWithHMACSHA512AndAES_256

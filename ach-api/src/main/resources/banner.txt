@@ -1,0 +1,8 @@
+    ____  _   ______ 
+   / __ )/ | / / __ )
+  / __  /  |/ / __  |
+ / /_/ / /|  / /_/ / 
+/_____/_/ |_/_____/  
+                     
+${application.title} ${application.version}
+Powered by Spring Boot ${spring-boot.version}
