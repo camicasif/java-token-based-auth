@@ -48,11 +48,11 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> authenticate(@RequestBody UserAuthenticationRequestDto userAuth) throws Exception {
+    public ResponseEntity<UserAuthenticationResponseDto> authenticate(@RequestBody UserAuthenticationRequestDto userAuth) throws Exception {
         return ResponseEntity.ok(validateAuthData(userAuth));
     }
 
-    private String validateAuthData(UserAuthenticationRequestDto data) {
+    private UserAuthenticationResponseDto validateAuthData(UserAuthenticationRequestDto data) {
         String username = data.getEmail();
         UserEntity authAuthUser;
         try {
@@ -69,7 +69,7 @@ public class UserController {
             Authentication authentication =
                     authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(data.getEmail(), data.getPassword()));
             SecurityContextHolder.getContext().setAuthentication(authentication);
-            return jwtTokenProvider.createToken(data.getEmail());
+            return UserAuthenticationResponseDto.builder().jwt(jwtTokenProvider.createToken(data.getEmail())).name(data.getEmail()).build();
         } catch (Exception e) {
             log.error("Error de autentificacion: ", e);
             throw e;

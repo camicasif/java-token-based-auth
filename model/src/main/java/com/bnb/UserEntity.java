@@ -1,6 +1,5 @@
 package com.bnb;
 
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -62,6 +61,9 @@ public class UserEntity extends AuditableEntity implements UserDetails {
     @Column(name = "estado", nullable = false)
     private UserStatus estado;
 
+    @Comment("CI del usuario")
+    @Column(name = "ci", nullable = false)
+    private int ci;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

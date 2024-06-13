@@ -8,9 +8,10 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
-public interface UserRepository extends JpaRepository<UserEntity,Long> {
+public interface UserRepository extends JpaRepository<UserEntity, UUID> {
 
 
     @Query("SELECT new com.bnb.dto.UserRespDto(u.name,u.email) "
@@ -22,6 +23,7 @@ public interface UserRepository extends JpaRepository<UserEntity,Long> {
 
     Optional<UserEntity> findByNameAndFirstName(String name, String firstName);
     Optional<UserEntity> findByEmail(String email);
+    boolean existsByEmail(String email);
 
 
 

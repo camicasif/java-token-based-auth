@@ -9,6 +9,7 @@ import com.bnb.exceptions.BadRequestException;
 import com.bnb.exceptions.UnauthorizedException;
 import com.bnb.repository.UserRepository;
 import com.bnb.services.UserService;
+import com.bnb.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -20,6 +21,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
+
 @Slf4j
 @Service
 public class UserServiceImpl implements UserService {
@@ -44,32 +47,77 @@ public class UserServiceImpl implements UserService {
 //        this.userService = userService;
 //    }
 
+    @Transactional
     @Override
     public UserRespDto save(UserRequestDto dto) {
-        log.warn("antes de entrar al metodo");
-        UserEntity userEntity = new UserEntity();
-        userEntity.setName(dto.getName());
-        userEntity.setFirstName(dto.getFirstName());
-        userEntity.setSecondName(dto.getSecondName());
-        userEntity.setEmail(dto.getEmail());
-        userEntity.setPassword(this.passwordEncoder.encode(dto.getPassword()));
-        userEntity.setAddress(dto.getAddress());
-        userEntity.setPhone(dto.getPhone());
-        userEntity.setEstado(dto.getStatus());
+        validateUserRequestDto(dto);
 
-        try {
-            UserEntity newUser = userRepository.save(userEntity);
-            log.info("newUse: ", newUser);
+        UserEntity userEntity = mapDtoToEntity(dto);
 
-            return new UserRespDto( newUser.getName(), newUser.getEmail(),
-                    newUser.getPhone(), newUser.getAddress());
-        }
-        catch (Exception e){
-            log.error(e.getMessage());
-        }
-        return null;
+        UserEntity newUser = userRepository.save(userEntity);
+        log.info("Nuevo usuario creado: {}", newUser);
+
+        return new UserRespDto(
+                newUser.getName(),
+                newUser.getEmail(),
+                newUser.getPhone(),
+                newUser.getAddress()
+        );
     }
 
+    private void validateUserRequestDto(UserRequestDto dto) {
+        if (dto == null) {
+            log.error("El DTO de solicitud de usuario es nulo");
+            throw new BadRequestException("El DTO de solicitud de usuario no puede ser nulo");
+        }
+
+        if (!StringUtils.hasText(dto.getName())) {
+            log.error("El nombre no puede ser nulo o vacío");
+            throw new BadRequestException("El nombre no puede ser nulo o vacío");
+        }
+        if (!StringUtils.hasText(dto.getFirstName())) {
+            log.error("El apellido paterno no puede ser nulo o vacío");
+            throw new BadRequestException("El apellido paterno no puede ser nulo o vacío");
+        }
+        if (!StringUtils.hasText(dto.getSecondName())) {
+            log.error("El apellido materno no puede ser nulo o vacío");
+            throw new BadRequestException("El apellido materno no puede ser nulo o vacío");
+        }
+        if (!StringUtils.hasText(dto.getEmail())) {
+            log.error("El correo electrónico no puede ser nulo o vacío");
+            throw new BadRequestException("El correo electrónico no puede ser nulo o vacío");
+        }
+        if (!isValidEmail(dto.getEmail())) {
+            log.error("El correo electrónico {} no tiene un formato válido", dto.getEmail());
+            throw new BadRequestException("El correo electrónico no tiene un formato válido");
+        }
+
+        if (userRepository.existsByEmail(StringUtils.trimToEmpty(dto.getEmail()))) {
+            log.error("El correo electrónico {} ya está en uso", dto.getEmail());
+            throw new BadRequestException("El correo electrónico ya está en uso");
+        }
+    }
+
+    private boolean isValidEmail(String email) {
+        String emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$";
+        Pattern pattern = Pattern.compile(emailRegex);
+        return pattern.matcher(email).matches();
+    }
+
+    private UserEntity mapDtoToEntity(UserRequestDto dto) {
+        UserEntity userEntity = new UserEntity();
+        userEntity.setName(StringUtils.trimToEmpty(dto.getName()));
+        userEntity.setFirstName(StringUtils.trimToEmpty(dto.getFirstName()));
+        userEntity.setSecondName(StringUtils.trimToEmpty(dto.getSecondName()));
+        userEntity.setEmail(StringUtils.trimToEmpty(dto.getEmail()));
+        userEntity.setPassword(this.passwordEncoder.encode(StringUtils.trimToEmpty(dto.getPassword())));
+        userEntity.setAddress(StringUtils.trimToEmpty(dto.getAddress()));
+        userEntity.setPhone(StringUtils.trimToEmpty(dto.getPhone()));
+        userEntity.setEstado(dto.getStatus());
+        userEntity.setCi(dto.getCi());
+
+        return userEntity;
+    }
     @Override
     @Transactional(readOnly=true)
     public List<UserRespDto> list() {

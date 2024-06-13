@@ -1,5 +1,6 @@
 package com.bnb.prueba;
 
+import com.bnb.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,7 +12,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @Getter
 @Entity
-public class PersonaContacto {
+public class PersonaContacto  extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
