@@ -37,14 +37,14 @@ spring:
 
 
 server:
-  ssl:
-    key-store-type: PKCS12
-    key-store: classpath:keystore.p12
-    key-alias: springboot
-    key-store-password: ${P12STOREACH}
-#    key-store-password: hola123
-    enabled-protocols: TLSv1.2, TLSv1.3
-    ciphers: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES-256_CBC_SHA384,TLS_ECDHE_ECDSA_WITH_AES-128_GCM_SHA256
+#  ssl:
+#    key-store-type: PKCS12
+#    key-store: classpath:keystore.p12
+#    key-alias: springboot
+#    key-store-password: ${P12STOREACH}
+##    key-store-password: hola123
+#    enabled-protocols: TLSv1.2, TLSv1.3
+#    ciphers: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES-256_CBC_SHA384,TLS_ECDHE_ECDSA_WITH_AES-128_GCM_SHA256
 
   error:
     include-message: always
@@ -66,3 +66,19 @@ jasypt:
   encryptor:
     password:  ${JEP}
     algorithm: PBEWithHMACSHA512AndAES_256
+
+springdoc:
+  swagger-ui:
+    operations-sorter: method
+  api-docs:
+    path: /api-docs
+
+unique:
+  id: 1007
+  name: Banco Nacional de Bolivia
+  alias: BNB
+
+external:
+  service:
+    url: 'http://172.16.61.15:8081'
+    #url: 'http://172.16.41.29:8081'

@@ -43,8 +43,13 @@ public class WebSecurityConfiguration implements WebMvcConfigurer, Serializable 
                 .addFilterBefore(corsFilter, SessionManagementFilter.class)
                 .authorizeHttpRequests(authorizationManagerRequestMatcherRegistry ->
                         authorizationManagerRequestMatcherRegistry
-                                .requestMatchers("/api/v1/users/login").permitAll()
+                                .requestMatchers("/api/v1/authUser/login").permitAll()
                                 .requestMatchers("/api/v1/users/register").permitAll()
+                                .requestMatchers("/swagger-ui/**",
+                                        "/v3/api-docs/**",
+                                        "/v3/api-docs",
+                                        "/api-docs/**",
+                                        "/swagger-ui.html").permitAll()
 
 //                                .requestMatchers("/api/v1/users/**").permitAll()
 //                                .requestMatchers("/api/v1/users/all").permitAll()
@@ -55,6 +60,7 @@ public class WebSecurityConfiguration implements WebMvcConfigurer, Serializable 
                 .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .cors((cors) -> cors
                         .configurationSource(apiConfigurationSource()));
+
         return http.build();
     }
 

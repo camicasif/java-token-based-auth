@@ -21,6 +21,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.io.Serializable;
 
+import static org.apache.catalina.util.RequestUtil.getRequestURL;
+
 @Slf4j
 @Component
 public class JwtTokenFilter extends OncePerRequestFilter implements Serializable {
@@ -35,6 +37,13 @@ public class JwtTokenFilter extends OncePerRequestFilter implements Serializable
     @Override
     protected void doFilterInternal(HttpServletRequest servletRequest, HttpServletResponse servletResponse, FilterChain filterChain) throws ServletException, IOException {
         HttpServletResponse response = (HttpServletResponse) servletResponse;
+        boolean contains =
+                ((HttpServletRequest) servletRequest).getRequestURL().toString().contains("/v2");
+        if (contains){
+            response.setContentType(MediaType.APPLICATION_JSON.getType());
+            response.getWriter().write(new ObjectMapper().writeValueAsString(HttpStatus.FORBIDDEN));
+            response.setStatus(HttpStatus.NOT_FOUND.value());
+            return;}
         try {
             String token = jwtTokenProvider.resolveToken(((HttpServletRequest) servletRequest).getHeader("Authorization"));
             if (token == null) {

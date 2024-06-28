@@ -1,6 +1,7 @@
 package com.bnb.bl;
 
 import com.bnb.AuditableEntity;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;
@@ -17,17 +18,24 @@ import java.util.UUID;
 public class Banco  extends AuditableEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "banco_seq")
-    @SequenceGenerator(name = "banco_seq", sequenceName = "banco_seq", allocationSize = 1)
-    private Long id;
+    private String codigo;
 
     private String nombre;
 
-    private String descripcion;
+    private String abreviatura;
 
+    private EstadoBanco estado;
+
+    @JsonIgnore
     @OneToMany(mappedBy = "idEfOrigen", fetch = FetchType.LAZY)
     private List<Transaccion> transaccionesOrigen;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "idEfDestino", fetch = FetchType.LAZY)
     private List<Transaccion> transaccionesDestino;
+
+    public enum EstadoBanco {
+        ACTIVO,
+        INACTIVA
+    }
 }

@@ -20,10 +20,9 @@ public class BancoServiceImpl implements BancoService {
     @Autowired
     private BancoRepository bancoRepository;
 
-//    public List<BancoDto> findAll() {
-//
-//        return bancoRepository.listar();
-//    }
+    public List<BancoDto> findAll(String name) {
+        return bancoRepository.findByDeletedFalseAndNombreIsContaining(name);
+    }
 //
 //    public Optional<Banco> findById(UUID id) {
 //        return bancoRepository.findById(id);

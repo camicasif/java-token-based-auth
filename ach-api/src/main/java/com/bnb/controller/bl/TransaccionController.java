@@ -1,8 +1,10 @@
 package com.bnb.controller.bl;
 
 import com.bnb.bl.Transaccion;
-import com.bnb.dto.TransaccionDto;
+import com.bnb.dto.*;
 import com.bnb.services.bl.TransaccionService;
+import com.bnb.services.bl.TransferenciaService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -17,14 +19,37 @@ import java.util.Optional;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/transacciones")
+@RequestMapping("/api/v1/transferencia")
 public class TransaccionController {
 
     @Autowired
     private TransaccionService transaccionService;
 
+    @Autowired
+    private TransferenciaService transferenciaService;
+
+
+    @GetMapping("/examen")
+    public ResponseEntity<Page<TransferenciaDto>> examendos(
+            @RequestParam(required = false) String nombreDestino,
+            @RequestParam(required = false) String idCuentaOrigen,
+            @RequestParam(defaultValue = "100") int size,
+            @RequestParam(defaultValue = "0") int page) {
+
+        Page<TransferenciaDto> transacciones = transaccionService.filtrarTransaccionesExamen( nombreDestino,
+                idCuentaOrigen, size, page);
+        return ResponseEntity.ok(transacciones);
+    }
+    @PutMapping("/examentres")
+    public ResponseEntity<String> examentres(
+            @RequestParam(required = true) UUID idTransaccion,
+            @RequestParam(required = true) Transaccion.EstadoTransaccion estado){
+
+        transaccionService.updateTransaccionState( estado, idTransaccion);
+        return ResponseEntity.ok("Estado de la transacción actualizada");
+    }
     @GetMapping("")
-    public ResponseEntity<Page<Transaccion>> filtrarTransacciones(
+    public ResponseEntity<Page<TransferenciaDto>> filtrarTransacciones(
             @RequestParam(required = false) Long idBancoDestino,
             @RequestParam(required = false) BigDecimal montoMayorA,
             @RequestParam(required = false) String nombreDestino,
@@ -32,7 +57,8 @@ public class TransaccionController {
             @RequestParam(defaultValue = "100") int size,
             @RequestParam(defaultValue = "0") int page) {
 
-        Page<Transaccion> transacciones = transaccionService.filtrarTransacciones(idBancoDestino, montoMayorA, nombreDestino, idCuentaOrigen, size, page);
+        Page<TransferenciaDto> transacciones = transaccionService.filtrarTransacciones(idBancoDestino,
+                montoMayorA, nombreDestino, idCuentaOrigen, size, page);
         return ResponseEntity.ok(transacciones);
     }
 
@@ -60,9 +86,21 @@ public class TransaccionController {
 //    }
 //
 //    @PostMapping
-//    public Transaccion createTransaccion(@RequestBody Transaccion transaccion) {
-//        return transaccionService.save(transaccion);
+//    public UUID createTransaccion(@RequestBody PagoDto pagodto) throws InterruptedException {
+//        return transferenciaService.pagar(pagodto);
 //    }
+
+    @PostMapping
+    public TransferenciaResponseDto transferencia(@Valid @RequestBody TransferenciaRequestDto transferenciaRequestDto) throws InterruptedException {
+
+        return transferenciaService.transferir(transferenciaRequestDto);
+    }
+
+    @PostMapping("/pagar")
+    public TransferenciaResponseDto pagar(@Valid @RequestBody TransferenciaRequestFrontDto transferenciaRequestDto) throws InterruptedException {
+
+        return transferenciaService.pagar(transferenciaRequestDto);
+    }
 //
 //    @PutMapping("/{id}")
 //    public ResponseEntity<Transaccion> updateTransaccion(@PathVariable UUID id, @RequestBody Transaccion transaccionDetails) {

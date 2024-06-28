@@ -24,7 +24,7 @@ import java.util.Optional;
 
 @Slf4j
 @RestController()
-@RequestMapping("/api/v1/users")
+@RequestMapping("/api/v1/authUser")
 public class UserController {
 
     @Autowired
@@ -53,10 +53,10 @@ public class UserController {
     }
 
     private UserAuthenticationResponseDto validateAuthData(UserAuthenticationRequestDto data) {
-        String username = data.getEmail();
+        String username = data.getUsername();
         UserEntity authAuthUser;
         try {
-            Optional<UserEntity> userOpt = userService.findUserByEmail(data.getEmail());
+            Optional<UserEntity> userOpt = userService.findUserByEmail(data.getUsername());
             if (userOpt.isEmpty()) {
                 throw new BadCredentialsException("Username " + username + "no encontrado.");
             }
@@ -67,9 +67,9 @@ public class UserController {
 
         try {
             Authentication authentication =
-                    authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(data.getEmail(), data.getPassword()));
+                    authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(data.getUsername(), data.getPassword()));
             SecurityContextHolder.getContext().setAuthentication(authentication);
-            return UserAuthenticationResponseDto.builder().jwt(jwtTokenProvider.createToken(data.getEmail())).name(data.getEmail()).build();
+            return UserAuthenticationResponseDto.builder().token(jwtTokenProvider.createToken(data.getUsername())).username(data.getUsername()).build();
         } catch (Exception e) {
             log.error("Error de autentificacion: ", e);
             throw e;

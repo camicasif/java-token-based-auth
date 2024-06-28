@@ -38,14 +38,16 @@ public class Transaccion extends AuditableEntity {
     private Banco idEfDestino;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_cuenta_origen")
-    private Cuenta idCuentaOrigen;
+    @JoinColumn(name = "id_cuenta_bnb")
+    private Cuenta idCuentaBNB;
 
 
-    private String idCuentaDestino;
+    private String idCuentaExterior;
     private String nombreDestino;
 
     private String glosa;
+
+    private UUID idMls;
 
     public enum Moneda {
         BOLIVIANOS,

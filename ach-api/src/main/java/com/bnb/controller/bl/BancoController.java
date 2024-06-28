@@ -17,11 +17,11 @@ public class BancoController {
 
     @Autowired
     private BancoService bancoService;
-//
-//    @GetMapping
-//    public List<BancoDto> getAllBancos() {
-//        return bancoService.findAll();
-//    }
+
+    @GetMapping
+    public List<BancoDto> getAllBancos(@RequestParam("nombre") String nombreDestino) {
+        return bancoService.findAll(nombreDestino);
+    }
 //
 //    @GetMapping("/{id}")
 //    public ResponseEntity<Banco> getBancoById(@PathVariable UUID id) {

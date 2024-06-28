@@ -5,6 +5,7 @@ import com.bnb.UserEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;
+import java.math.BigDecimal;
 
 import java.util.UUID;
 
@@ -24,7 +25,7 @@ public class Cuenta extends AuditableEntity {
     private UserEntity user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "banco_id")
+    @JoinColumn(name = "banco_codigo")
     private Banco banco;
 
     @Enumerated(EnumType.STRING)
@@ -34,6 +35,9 @@ public class Cuenta extends AuditableEntity {
 
     @Enumerated(EnumType.STRING)
     private EstadoCuenta estadoCuenta;
+
+    private BigDecimal monto;
+
 
     public enum EstadoCuenta {
         ACTIVA,

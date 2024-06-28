@@ -46,12 +46,13 @@ public class Inicializer implements CommandLineRunner {
 
             Cuenta cuenta = new Cuenta();
             Banco bancoBNB = new Banco();
-            bancoBNB.setId(1L);
-            bancoBNB.setNombre("BNB");
-            bancoBNB.setDescripcion("Banco Nacional de Bolivia");
+            bancoBNB.setCodigo("1007");
+            bancoBNB.setAbreviatura("BNB");
+            bancoBNB.setNombre("Banco Nacional de Bolivia");
             this.bancoRepository.save(bancoBNB);
             cuenta.setId("12345");
             cuenta.setBanco(bancoBNB);
+            cuenta.setMonto(new BigDecimal(10000));
             cuenta.setUser(userEntity);
             cuenta.setMoneda(Transaccion.Moneda.BOLIVIANOS);
             cuenta.setEstadoCuenta(Cuenta.EstadoCuenta.ACTIVA);
@@ -64,13 +65,16 @@ public class Inicializer implements CommandLineRunner {
                     "Santander", "BBVA", "ING Group", "Rabobank",
                     "UniCredit", "Lloyds Banking Group", "Royal Bank of Canada", "Scotiabank"
             );
-
+            int codigo = 1000;
             for (String nombre : nombresBancos) {
+                if (codigo==1007) codigo++;
                 Banco banco = Banco.builder()
-                        .nombre(nombre)
-                        .descripcion("Descripción del " + nombre)
+                        .codigo(Integer.toString(codigo))
+                        .abreviatura(nombre)
+                        .nombre("Descripción del " + nombre)
                         .build();
                 this.bancoRepository.save(banco);
+                codigo++;
             }
 
 //
@@ -86,7 +90,7 @@ public class Inicializer implements CommandLineRunner {
 //                }
 
             List<Banco> bancos = this.bancoRepository.findAll().stream()
-                    .filter(banco -> !banco.getId().equals(1L))
+                    .filter(banco -> !banco.getCodigo().equals("1007"))
                     .collect(Collectors.toList());
             Random random = new Random();
             int totalTransacciones = 100;
@@ -114,12 +118,12 @@ public class Inicializer implements CommandLineRunner {
         return Transaccion.builder()
                 .idEfOrigen(cuentaOrigen.getBanco())
                 .idEfDestino(bancoDestino)
-                .idCuentaOrigen(cuentaOrigen)
+                .idCuentaBNB(cuentaOrigen)
                 .moneda(moneda)
                 .estadoTransaccion(estadoTransaccion)
                 .importe(importe)
                 .glosa(glosa)
-                .idCuentaDestino(idCuentaDestino)
+                .idCuentaExterior(idCuentaDestino)
                 .nombreDestino(nombreDestino)
                 .build();
     }

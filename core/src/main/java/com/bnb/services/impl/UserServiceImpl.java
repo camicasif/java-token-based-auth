@@ -170,14 +170,14 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserAuthenticationResponseDto authenticate(UserAuthenticationRequestDto userAuth) {
-        if (userAuth.getEmail().isEmpty() || userAuth.getPassword().isEmpty()) {
+        if (userAuth.getUsername().isEmpty() || userAuth.getPassword().isEmpty()) {
             throw new BadRequestException("Datos vacíos");
         }
 
-        Optional<UserEntity> userOpt = userRepository.findByEmail(userAuth.getEmail());
+        Optional<UserEntity> userOpt = userRepository.findByEmail(userAuth.getUsername());
 
         UserEntity user = userOpt.orElseThrow(() -> {
-            log.error("El email no existe: "+userAuth.getEmail());
+            log.error("El email no existe: "+userAuth.getUsername());
             return new UnauthorizedException("Credenciales inválidas");
         });
 

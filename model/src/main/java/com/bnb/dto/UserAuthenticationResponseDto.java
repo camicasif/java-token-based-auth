@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class UserAuthenticationResponseDto {
-    private String name;
-    private String jwt;
+    private String username;
+    private String token;
 
 
 }

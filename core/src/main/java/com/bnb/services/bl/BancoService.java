@@ -11,6 +11,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface   BancoService{
+
+    List<BancoDto> findAll(String name);
 //
 //    List<BancoDto> findAll();
 //
