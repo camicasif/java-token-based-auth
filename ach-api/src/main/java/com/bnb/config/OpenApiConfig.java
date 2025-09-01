@@ -11,20 +11,16 @@ import io.swagger.v3.oas.annotations.servers.Server;
 
 @OpenAPIDefinition(
         info = @Info(
-                title = "APIs de Pago para BNB",
+                title = "APIs de servicios para la pelu",
                 version = "v1",
-                description = "Esta aplicación provee APIs REST para la aplicación web de pagos " +
-                        "de BNB",
+                description = "Esta aplicación provee APIs REST para la aplicación mobil la pelu",
                 contact = @Contact(
-                        name = "Ricardo Laredo",
-                        email = "ing.rlaredo@gmail.com"
+                        name = "Grupo C",
+                        email = "camilavargasf1@gmail.com"
                 )
         ),
         servers = {
-                @Server(
-                        url = "http://172.16.40.118:8081",
-                        description = " Servidor de desarrollo"
-                ), @Server(
+               @Server(
                 url = "http://localhost:8081",
                 description = " Servidor de desarrollo"
         )

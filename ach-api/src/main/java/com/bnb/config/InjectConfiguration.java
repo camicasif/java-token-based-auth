@@ -1,6 +1,9 @@
 package com.bnb.config;
 
 
+import com.bnb.repository.bl.TransaccionRepository;
+import com.bnb.services.bl.TransaccionService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -31,10 +34,6 @@ public class InjectConfiguration {
 //        System.out.println("scheduled");
 //    }
 
-    //    @Scheduled(cron = "0 0/1 * * * ?")
-//    public void schedule(){
-//        System.out.println("cada minuto");
-//    }
 
 
 

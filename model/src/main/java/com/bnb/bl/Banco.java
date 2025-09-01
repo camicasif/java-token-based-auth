@@ -36,6 +36,6 @@ public class Banco  extends AuditableEntity {
 
     public enum EstadoBanco {
         ACTIVO,
-        INACTIVA
+        INACTIVO
     }
 }

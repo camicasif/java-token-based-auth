@@ -31,6 +31,8 @@ public interface TransaccionService {
     void procesarTransferenciaAsync(Transaccion transaccion,
                                     Cuenta cuenta);
 
+
+    void getBancos();
 //     List<TransaccionDto> findAll();
 //     Optional<Transaccion> findById(UUID id);
 //

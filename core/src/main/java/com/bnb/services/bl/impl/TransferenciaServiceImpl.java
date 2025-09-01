@@ -114,17 +114,20 @@ public class TransferenciaServiceImpl implements TransferenciaService {
 
             return TransferenciaResponseDto.builder().
                     codigoTransaccion(transaccion.getId().toString()).
-                    estado(EstadoTransaccion.PROCESADO).mensaje("Transacción insertada con éxito").build();
+                    estado(Transaccion.EstadoTransaccion.PROCESADO).mensaje("Transacción insertada " +
+                            "con" +
+                            " éxito").build();
         } catch (Exception e) {
             log.error("Error al insertar la transferencia: " + transferenciaRequestDto.getCuentaDestino() + " ");
             GlobalExceptionHandler.logExceptionDetails(e);
             return TransferenciaResponseDto.builder().
                     codigoTransaccion(transaccion.getId().toString()).
-                    estado(EstadoTransaccion.ERROR).mensaje("Error en la transacción").build();
+                    estado(Transaccion.EstadoTransaccion.ERROR).mensaje("Error en la transacción").build();
 
         }
     }
-
+//TODO, NO ESTAS VALIDANDO AUN SI EL SERVIDOR ESTA ABAJO, NO GUARDARIA LA TRANSACION NI
+// DEVOLVERIA NULL
     @Override
     @Transactional
     public TransferenciaResponseDto pagar(TransferenciaRequestFrontDto transferenciaRequestDto) throws InterruptedException {
@@ -178,7 +181,7 @@ public class TransferenciaServiceImpl implements TransferenciaService {
             Transaccion transaccion = Transaccion.builder()
                     .moneda(Transaccion.Moneda.BOLIVIANOS)
                     .importe(transferenciaRequestDto.getImporte())
-                    .estadoTransaccion(Transaccion.EstadoTransaccion.FINALIZADO)
+                    .estadoTransaccion(externalResponse.getEstado())
                     .idEfOrigen(bancoOrigen)
                     .idEfDestino(bancoDestino)
                     .idCuentaBNB(cuenta)
@@ -188,13 +191,15 @@ public class TransferenciaServiceImpl implements TransferenciaService {
                     .build();
 
             try {
-                cuenta.setMonto(cuenta.getMonto().subtract(transaccion.getImporte()));
-                cuentaRepository.save(cuenta);
+                if (externalResponse.getEstado().equals(Transaccion.EstadoTransaccion.PROCESADO)){
+                    cuenta.setMonto(cuenta.getMonto().subtract(transaccion.getImporte()));
+                    cuentaRepository.save(cuenta);
+                }
                 transaccionRepository.save(transaccion);
 
                 return TransferenciaResponseDto.builder()
                         .codigoTransaccion(externalResponse.getCodigoTransaccion())
-                        .estado(EstadoTransaccion.PROCESADO)
+                        .estado(externalResponse.getEstado())
                         .mensaje("Transacción insertada con éxito")
                         .build();
             } catch (Exception e) {
@@ -202,7 +207,7 @@ public class TransferenciaServiceImpl implements TransferenciaService {
                 GlobalExceptionHandler.logExceptionDetails(e);
                 return TransferenciaResponseDto.builder()
                         .codigoTransaccion(externalResponse.getCodigoTransaccion())
-                        .estado(EstadoTransaccion.ERROR)
+                        .estado(Transaccion.EstadoTransaccion.ERROR)
                         .mensaje("Error en la transacción")
                         .build();
             }
@@ -224,7 +229,7 @@ public class TransferenciaServiceImpl implements TransferenciaService {
 
             return TransferenciaResponseDto.builder()
                     .codigoTransaccion(null)
-                    .estado(EstadoTransaccion.ERROR)
+                    .estado(Transaccion.EstadoTransaccion.ERROR)
                     .mensaje("Error en el servicio externo")
                     .build();
         }

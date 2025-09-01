@@ -1,14 +1,11 @@
 package com.bnb.services.bl.impl;
 
-import com.bnb.UserEntity;
-import com.bnb.UserStatus;
 import com.bnb.bl.Banco;
 import com.bnb.bl.Cuenta;
 import com.bnb.bl.Transaccion;
 import com.bnb.dto.*;
 import com.bnb.exceptions.BadRequestException;
 import com.bnb.exceptions.GlobalExceptionHandler;
-import com.bnb.exceptions.NotDataFoundException;
 import com.bnb.repository.CuentaRepository;
 import com.bnb.repository.bl.BancoRepository;
 import com.bnb.repository.bl.TransaccionRepository;
@@ -16,15 +13,14 @@ import com.bnb.services.bl.TransaccionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
@@ -102,7 +98,7 @@ public class TransaccionServiceImpl implements TransaccionService {
     @Override
     //@Transactional(propagation = Propagation.REQUIRES_NEW)
     public void actualizar(Transaccion tr) {
-        tr.setEstadoTransaccion(Transaccion.EstadoTransaccion.TRANSITO);
+        tr.setEstadoTransaccion(Transaccion.EstadoTransaccion.EN_TRANSITO);
         transaccionRepository.save(tr);
     }
 
@@ -136,14 +132,15 @@ public class TransaccionServiceImpl implements TransaccionService {
             GlobalExceptionHandler.logExceptionDetails(e);
             return TransferenciaResponseDto.builder().
                     codigoTransaccion(transaccion.getId().toString()).
-                    estado(EstadoTransaccion.ERROR).mensaje("Error en la transacción").build();
+                    estado(Transaccion.EstadoTransaccion.ERROR).mensaje("Error en la transacción").build();
 
         }
 
 
         return TransferenciaResponseDto.builder().
                 codigoTransaccion(transaccion.getId().toString()).
-                estado(EstadoTransaccion.PROCESADO).mensaje("Transacción insertada con éxito").build();
+                estado(Transaccion.EstadoTransaccion.PROCESADO).mensaje("Transacción insertada con " +
+                        "éxito").build();
 
     }
 
@@ -174,12 +171,14 @@ public class TransaccionServiceImpl implements TransaccionService {
 
             TransferenciaResponseDto externalResponse = responseEntity.getBody();
 
-            if (responseEntity.getStatusCode() == HttpStatus.OK && externalResponse != null && EstadoTransaccion.PROCESADO.equals(externalResponse.getEstado())) {
-                // Actualizar el monto de la cuenta y el estado de la transacción
-                cuenta.setMonto(cuenta.getMonto().add(transaccion.getImporte()));
-                cuentaRepository.save(cuenta);
+            if (responseEntity.getStatusCode() == HttpStatus.OK && externalResponse != null ) {
+                if (Transaccion.EstadoTransaccion.PROCESADO.equals(externalResponse.getEstado())){
+                    cuenta.setMonto(cuenta.getMonto().add(transaccion.getImporte()));
+                    cuentaRepository.save(cuenta);
 
-                transaccion.setEstadoTransaccion(Transaccion.EstadoTransaccion.FINALIZADO);
+                }
+
+                transaccion.setEstadoTransaccion(externalResponse.getEstado());
                 transaccionRepository.save(transaccion);
             }
             else {
@@ -200,7 +199,6 @@ public class TransaccionServiceImpl implements TransaccionService {
 
         String token = authResponseEntity.getBody().getToken();
 
-        // Set the Authorization header with the token
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(token);
@@ -219,6 +217,58 @@ public class TransaccionServiceImpl implements TransaccionService {
         if (montoMayorA != null && montoMayorA.compareTo(BigDecimal.ZERO) < 0) {
             throw new BadRequestException("Amount must be greater than or equal to zero");
         }
+    }
+
+
+    @Override
+    public void getBancos(){
+        UserAuthenticationRequestDto authRequest = new UserAuthenticationRequestDto("bnb",
+                "123456");
+        ResponseEntity<UserAuthenticationResponseDto> authResponseEntity =
+                restTemplate.postForEntity(externalServiceUrl + "/api/v1/authUser/login", authRequest,
+                        UserAuthenticationResponseDto.class);
+
+        HttpHeaders headers = getHttpHeaders(authResponseEntity);
+
+        HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
+
+        ResponseEntity<List<BancoJobDto>> responseEntity = restTemplate.exchange(
+                externalServiceUrl + "/api/v1/bancos",
+                HttpMethod.GET,
+                requestEntity,
+                new ParameterizedTypeReference<List<BancoJobDto>>() {}
+        );
+
+        List<BancoJobDto> externalResponse = responseEntity.getBody();
+        if (externalResponse != null) {
+            for (BancoJobDto bancoJobDto : externalResponse) {
+                actualizarBanco(bancoJobDto); // Guardar cada banco en el repositorio
+            }
+        }
+
+    }
+
+    public void actualizarBanco(BancoJobDto bancoJobDto){
+        Optional<Banco> banco = this.bancoRepository.findById(bancoJobDto.getCodigo());
+        if (banco.isEmpty()){
+            Banco newBanco = new Banco();
+            newBanco.setCodigo(newBanco.getCodigo());
+            newBanco.setAbreviatura(newBanco.getAbreviatura());
+            newBanco.setNombre(newBanco.getNombre());
+            newBanco.setEstado(newBanco.getEstado());
+            this.bancoRepository.save(newBanco);
+            return;
+        }
+        Banco bancoEntity = banco.get();
+        if (bancoEntity.getEstado()==null){
+            bancoEntity.setEstado(bancoJobDto.getEstado());
+            this.bancoRepository.save(bancoEntity);
+        }
+        if (!bancoEntity.getEstado().equals(bancoJobDto.getEstado())){
+            bancoEntity.setEstado(bancoJobDto.getEstado());
+            this.bancoRepository.save(bancoEntity);
+        }
+
     }
 
 //

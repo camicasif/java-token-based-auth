@@ -55,9 +55,10 @@ public class Transaccion extends AuditableEntity {
     }
 
     public enum EstadoTransaccion {
-        FINALIZADO,
+        PROCESADO,
         PENDIENTE,
         ERROR,
-        TRANSITO
+        EN_TRANSITO,
+        TRANSACCION_NO_ENCONTRADA
     }
 }
